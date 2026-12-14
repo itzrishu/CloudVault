@@ -1,4 +1,4 @@
-import { Cloud, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+import { Cloud, ExternalLink, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Navigate, useNavigate } from 'react-router-dom'
@@ -82,6 +82,19 @@ export default function AuthPage() {
       <section className="grid place-items-center bg-slate-50 px-5 py-10">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden flex items-center gap-3 text-xl font-bold"><Cloud /> CloudVault</div>
+          <div className="mb-7 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+            <p className="text-sm leading-6 text-slate-600">
+              CloudVault is a serverless file storage platform built with AWS S3, Lambda, DynamoDB, and Cognito.
+            </p>
+            <a
+              href="https://github.com/itzrishu/CloudVault"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900"
+            >
+              <ExternalLink size={17} /> View project on GitHub
+            </a>
+          </div>
           <h2 className="text-3xl font-bold">{titles[mode][0]}</h2>
           <p className="mt-2 text-slate-500">{titles[mode][1]}</p>
           {!isConfigured && (
