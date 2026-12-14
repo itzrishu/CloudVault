@@ -1,4 +1,5 @@
 import {
+  CloudUpload,
   Download,
   File,
   FileImage,
@@ -6,6 +7,7 @@ import {
   MoreHorizontal,
   RefreshCw,
   Search,
+  ShieldCheck,
   Star,
   Trash2,
   UploadCloud,
@@ -40,6 +42,7 @@ export default function FilesPage({ mode = 'files' }) {
   const [preview, setPreview] = useState(null)
   const [renameId, setRenameId] = useState(null)
   const [renameValue, setRenameValue] = useState('')
+  const [dragging, setDragging] = useState(false)
   const fileInput = useRef(null)
 
   const load = async () => {
@@ -70,9 +73,8 @@ export default function FilesPage({ mode = 'files' }) {
     load()
   }, [token, folderId, mode, query, type, sort])
 
-  const handleUpload = async (event) => {
-    const selected = [...event.target.files]
-    event.target.value = ''
+  const handleFiles = async (selectedFiles) => {
+    const selected = [...selectedFiles]
     if (!selected.length) return
     for (const file of selected) {
       setProgress((current) => ({ ...current, [file.name]: 0 }))
@@ -87,6 +89,11 @@ export default function FilesPage({ mode = 'files' }) {
     }
     setProgress({})
     load()
+  }
+
+  const handleUpload = (event) => {
+    handleFiles(event.target.files)
+    event.target.value = ''
   }
 
   const updateFile = async (fileId, body, successMessage) => {
@@ -151,19 +158,31 @@ export default function FilesPage({ mode = 'files' }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-indigo-600">{mode === 'files' ? 'STORAGE' : 'COLLECTION'}</p>
-          <h1 className="mt-1 text-3xl font-bold">{title}</h1>
-          <p className="mt-2 text-slate-500">{currentFolder ? 'Files inside this folder' : labels[mode][1]}</p>
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#111827] via-[#1e1b4b] to-indigo-700 p-6 text-white shadow-xl shadow-indigo-950/10 md:p-8">
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-violet-400/20 blur-3xl" />
+        <div className="absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-indigo-200">
+              {mode === 'files' ? 'Secure storage' : 'Your collection'}
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-indigo-100/80">
+              {currentFolder ? 'Manage every file inside this folder.' : labels[mode][1]}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-4 text-xs text-indigo-100/80">
+              <span className="flex items-center gap-2"><ShieldCheck size={15} /> Private by default</span>
+              <span className="flex items-center gap-2"><CloudUpload size={15} /> Encrypted uploads</span>
+            </div>
+          </div>
+          {mode !== 'trash' && (
+            <button onClick={() => fileInput.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 font-semibold text-indigo-700 shadow-lg shadow-indigo-950/20 transition hover:-translate-y-0.5 hover:bg-indigo-50">
+              <UploadCloud size={19} /> Upload files
+            </button>
+          )}
         </div>
-        {mode !== 'trash' && (
-          <button onClick={() => fileInput.current?.click()} className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700">
-            <UploadCloud size={19} /> Upload files
-          </button>
-        )}
         <input ref={fileInput} type="file" multiple className="hidden" onChange={handleUpload} />
-      </div>
+      </section>
       {!!Object.keys(progress).length && (
         <div className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
           {Object.entries(progress).map(([name, percent]) => (
@@ -174,7 +193,34 @@ export default function FilesPage({ mode = 'files' }) {
           ))}
         </div>
       )}
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:flex-row">
+      {mode !== 'trash' && (
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          onDragEnter={(event) => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragOver={(event) => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault()
+            setDragging(false)
+            handleFiles(event.dataTransfer.files)
+          }}
+          className={`mt-5 flex w-full items-center justify-center gap-3 rounded-2xl border border-dashed px-5 py-4 text-sm font-semibold transition ${
+            dragging
+              ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+              : 'border-slate-300 bg-white text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/50'
+          }`}
+        >
+          <CloudUpload size={20} /> Drop files here or click to browse
+        </button>
+      )}
+      <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search files..." className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-indigo-400" />
@@ -187,15 +233,15 @@ export default function FilesPage({ mode = 'files' }) {
         </select>
         <button onClick={load} className="rounded-xl border border-slate-200 p-2.5 text-slate-500"><RefreshCw size={18} /></button>
       </div>
-      <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         {loading ? (
           <div className="grid min-h-72 place-items-center text-slate-500">Loading files...</div>
         ) : files.length ? (
           <div className="divide-y divide-slate-100">
             {files.map((file) => (
-              <div key={file.fileId} className="grid gap-4 p-4 hover:bg-slate-50 md:grid-cols-[1fr_auto] md:items-center">
+              <div key={file.fileId} className="group grid gap-4 p-4 transition hover:bg-indigo-50/30 md:grid-cols-[1fr_auto] md:items-center">
                 <div className="flex min-w-0 items-center gap-4">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600 ring-1 ring-indigo-100">
                     {file.mimeType?.startsWith('image/') ? <FileImage size={20} /> : file.mimeType === 'application/pdf' ? <FileText size={20} /> : <File size={20} />}
                   </div>
                   <div className="min-w-0">
