@@ -1,3 +1,5 @@
+import { getCurrentSession, sessionToUser } from './cognito'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 export function apiUrl(path) {
@@ -5,11 +7,30 @@ export function apiUrl(path) {
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }
 
+function tokenExpiresSoon(token) {
+  if (!token) return true
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const { exp } = JSON.parse(atob(payload))
+    return !exp || exp * 1000 <= Date.now() + 60_000
+  } catch {
+    return true
+  }
+}
+
+async function validAccessToken(token) {
+  if (!tokenExpiresSoon(token)) return token
+  const session = await getCurrentSession()
+  if (!session || !session.isValid()) throw new Error('Your session expired. Please sign in again.')
+  return sessionToUser(session).accessToken
+}
+
 export async function apiRequest(path, { token, method = 'GET', body } = {}) {
+  const accessToken = await validAccessToken(token)
   const response = await fetch(apiUrl(path), {
     method,
     headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
