@@ -101,7 +101,7 @@ export default function AuthPage() {
                 Email address
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input name="email" type="email" value={form.email} onChange={update} required className="auth-input pl-10" />
+                  <input name="email" type="email" value={form.email} onChange={update} required className="auth-input auth-input-with-left-icon" />
                 </div>
               </label>
             )}
@@ -117,7 +117,7 @@ export default function AuthPage() {
                     onChange={update}
                     required
                     minLength={8}
-                    className="auth-input pl-10 pr-10"
+                    className="auth-input auth-input-with-both-icons"
                   />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

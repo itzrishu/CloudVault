@@ -45,6 +45,15 @@ button {
   box-shadow: 0 0 0 3px #e0e7ff;
 }
 
+.auth-input-with-left-icon {
+  padding-left: 2.75rem;
+}
+
+.auth-input-with-both-icons {
+  padding-left: 2.75rem;
+  padding-right: 2.75rem;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
